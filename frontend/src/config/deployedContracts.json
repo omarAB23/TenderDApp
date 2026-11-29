@@ -1,0 +1,15 @@
+{
+  "activeNetwork": "sepolia",
+  "chainId": 11155111,
+  "registryAddress": "0x5aA46F3F08Ae5eb6df6C2abA1afE5ceFCf9B8839",
+  "tenderManagerAddress": "0xF080e8b97eeb3d9Ee75c894c5F063fD4558113c9",
+  "networks": {
+    "sepolia": {
+      "chainId": 11155111,
+      "networkName": "sepolia",
+      "registryAddress": "0x5aA46F3F08Ae5eb6df6C2abA1afE5ceFCf9B8839",
+      "tenderManagerAddress": "0xF080e8b97eeb3d9Ee75c894c5F063fD4558113c9",
+      "deployedAt": "2026-11-29T16:56:27.698Z"
+    }
+  }
+}

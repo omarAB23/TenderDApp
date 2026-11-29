@@ -7,5 +7,7 @@
     "outDir": "dist",
     "types": ["node", "mocha"],
     "verbatimModuleSyntax": true
-  }
+  },
+  "include": ["hardhat.config.ts", "config", "scripts", "test", "types"],
+  "exclude": ["node_modules", "frontend", "backend", "dist", "artifacts", "cache"]
 }

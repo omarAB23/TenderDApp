@@ -1,63 +1,99 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract Registry is Ownable {
+interface IRegistry {
+    function isJuryMember(address member) external view returns (bool);
 
-    mapping(address => bool) public isCompany;
+    function getJuryMembers() external view returns (address[] memory);
 
-    // Racine Merkle contenant les engagements des membres du jury.
-    uint256 public juryRoot;
+    function getJuryMemberCount() external view returns (uint256);
+}
 
-    event CompanyRegistered(address indexed company);
-    event CompanyRevoked(address indexed company);
+/**
+ * @title Registry
+ * @notice Source unique de vérité pour la gestion des membres du jury de TenderChain.
+ * @dev Les entreprises ne sont pas enregistrées ici : toute adresse valide qui n'est
+ *      ni l'administrateur (owner) ni un membre actif du jury agit comme entreprise.
+ */
+contract Registry is Ownable, IRegistry {
+    // Indique si une adresse est actuellement membre actif du jury
+    mapping(address => bool) public isJuryMember;
 
-    event JuryRootUpdated(
-        uint256 oldRoot,
-        uint256 newRoot
-    );
+    // Liste dynamique des membres actifs du jury (sans doublon ni adresse révoquée)
+    address[] private juryMembers;
 
-    constructor(address initialOwner)
-        Ownable(initialOwner)
-    {}
+    // Index + 1 de chaque membre actif dans `juryMembers` (permet une suppression en O(1))
+    mapping(address => uint256) private juryMemberIndexPlusOne;
 
-    // Ajouter une entreprise autorisée.
-    function registerCompany(address company)
-        external
-        onlyOwner
-    {
-        require(company != address(0), "Invalid address");
-        require(!isCompany[company], "Already registered");
+    event JuryMemberRegistered(address indexed member);
+    event JuryMemberRevoked(address indexed member);
 
-        isCompany[company] = true;
-
-        emit CompanyRegistered(company);
+    constructor(
+        address initialOwner,
+        address[] memory initialJuryMembers
+    ) Ownable(initialOwner) {
+        for (uint256 i = 0; i < initialJuryMembers.length; i++) {
+            _addJuryMember(initialJuryMembers[i]);
+        }
     }
 
-    // Retirer une entreprise.
-    function revokeCompany(address company)
-        external
-        onlyOwner
-    {
-        require(isCompany[company], "Not registered");
-
-        isCompany[company] = false;
-
-        emit CompanyRevoked(company);
+    /**
+     * @notice Ajoute un nouveau membre actif au jury (ou réinscrit un ancien membre révoqué).
+     * @param member Adresse Ethereum du membre à habiliter.
+     */
+    function registerJuryMember(address member) external onlyOwner {
+        _addJuryMember(member);
     }
 
-    // Mettre a jour la racine Merkle du jury.
-    function setJuryRoot(uint256 newRoot)
-        external
-        onlyOwner
-    {
-        require(newRoot != 0, "Invalid root");
+    /**
+     * @notice Révoque un membre actif du jury et le retire de la liste active.
+     * @param member Adresse Ethereum du membre à révoquer.
+     */
+    function revokeJuryMember(address member) external onlyOwner {
+        require(isJuryMember[member], "Not registered");
 
-        uint256 oldRoot = juryRoot;
-        juryRoot = newRoot;
+        isJuryMember[member] = false;
 
-        emit JuryRootUpdated(oldRoot, newRoot);
+        // Retrait en O(1) par échange avec le dernier élément (swap-and-pop)
+        uint256 indexToRemove = juryMemberIndexPlusOne[member] - 1;
+        uint256 lastIndex = juryMembers.length - 1;
+
+        if (indexToRemove != lastIndex) {
+            address lastMember = juryMembers[lastIndex];
+            juryMembers[indexToRemove] = lastMember;
+            juryMemberIndexPlusOne[lastMember] = indexToRemove + 1;
+        }
+
+        juryMembers.pop();
+        delete juryMemberIndexPlusOne[member];
+
+        emit JuryMemberRevoked(member);
+    }
+
+    /**
+     * @notice Retourne la liste complète des membres actifs du jury.
+     */
+    function getJuryMembers() external view returns (address[] memory) {
+        return juryMembers;
+    }
+
+    /**
+     * @notice Retourne le nombre actuel de membres actifs du jury.
+     */
+    function getJuryMemberCount() external view returns (uint256) {
+        return juryMembers.length;
+    }
+
+    function _addJuryMember(address member) internal {
+        require(member != address(0), "Invalid address");
+        require(!isJuryMember[member], "Already registered");
+
+        isJuryMember[member] = true;
+        juryMembers.push(member);
+        juryMemberIndexPlusOne[member] = juryMembers.length;
+
+        emit JuryMemberRegistered(member);
     }
 }

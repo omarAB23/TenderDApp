@@ -1,31 +1,31 @@
-# Node modules
-/node_modules
+# Dependencies (root, backend, frontend)
+node_modules/
 
-# Compilation output
-/dist
+# Build & compilation outputs (root, backend, frontend)
+dist/
+build/
+bundle/
 
-# pnpm deploy output
-/bundle
-
-# Hardhat Build Artifacts
+# Hardhat artifacts, cache & generated types
 /artifacts
-
-# Hardhat compilation (v2) support directory
 /cache
-
-# Typechain output
 /types
+/coverage
+/.gas-snapshot
+/snapshots
+ignition/deployments/
 
-# Environment files
+# Environment & secret files (NEVER commit private keys or API JWTs)
 .env
 .env.*
 !.env.example
 
-# Hardhat coverage reports
-/coverage
+# Logs & local caches
+*.log
+npm-debug.log*
+.localappdata/
+.appdata/
 
-# Gas snapshot files
-/.gas-snapshot
-
-# Snapshot cheatcodes output
-/snapshots
+# OS & Editor files
+.DS_Store
+Thumbs.db
