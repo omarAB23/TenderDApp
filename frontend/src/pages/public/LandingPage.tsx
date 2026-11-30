@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Lock,
   Eye,
-  FileCheck2,
   Users2,
   Trophy,
   ArrowRight,
@@ -16,7 +15,8 @@ import {
   Layers,
   FileText,
   KeyRound,
-  CheckCircle,
+  Cpu,
+  CheckCircle2,
 } from 'lucide-react';
 
 export const LandingPage: React.FC = () => {
@@ -38,196 +38,242 @@ export const LandingPage: React.FC = () => {
   const steps = [
     {
       num: '01',
-      title: "Publication de l'Appel d'Offres",
-      desc: "L'administrateur publie le cahier des charges au format PDF sur IPFS (Pinata) et définit les échéances calendaires immuables sur Ethereum Sepolia.",
-      icon: <FilePlusIcon />,
+      title: 'Publication & Snapshot Jury',
+      desc: "L'administrateur épingle le cahier des charges sur IPFS et fige le snapshot immuable du jury depuis Registry.sol.",
+      icon: <FileText className="w-5 h-5 text-teal-700 dark:text-teal-300" />,
+      iconBg: 'bg-teal-50 dark:bg-teal-500/12 border-teal-200 dark:border-teal-500/30',
     },
     {
       num: '02',
       title: 'Soumission Scellée (Commit)',
-      desc: 'Les entreprises préparent leur offre financière et technique. Un engagement cryptographique keccak256 est calculé avec un sel secret (salt). Seul le hash est stocké on-chain.',
-      icon: <Lock className="w-5 h-5 text-blue-400" />,
+      desc: 'Toute entreprise soumet son engagement keccak256 et son CID pré-calculé hors ligne. Montant et dossier restent secrets.',
+      icon: <Lock className="w-5 h-5 text-cyan-700 dark:text-cyan-300" />,
+      iconBg: 'bg-cyan-50 dark:bg-cyan-500/12 border-cyan-200 dark:border-cyan-500/30',
     },
     {
       num: '03',
-      title: 'Révélation des Offres (Reveal)',
-      desc: "À l'échéance de soumission, chaque entreprise soumet ses données en clair et son salt. Le smart contract vérifie l'authenticité exacte du hash scellé.",
-      icon: <Eye className="w-5 h-5 text-amber-400" />,
+      title: 'Révélation Vérifiée (Reveal)',
+      desc: "À l'échéance, le backend bascule automatiquement la phase : les entreprises publient leur PDF et révèlent leur offre.",
+      icon: <Eye className="w-5 h-5 text-amber-700 dark:text-amber-300" />,
+      iconBg: 'bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/30',
     },
     {
       num: '04',
-      title: 'Évaluation & Vote Scellé du Jury',
-      desc: "Les membres du jury autorisés examinent les offres révélées et votent également par Commit-Reveal afin d'éviter tout biais ou collusion.",
-      icon: <Users2 className="w-5 h-5 text-purple-400" />,
+      title: 'Vote Scellé & Quorum',
+      desc: 'Les jurés votent par Commit-Reveal. Gestion intelligente du quorum avec 2e convocation automatique si nécessaire.',
+      icon: <Users2 className="w-5 h-5 text-violet-700 dark:text-violet-300" />,
+      iconBg: 'bg-violet-50 dark:bg-violet-500/12 border-violet-200 dark:border-violet-500/30',
     },
     {
       num: '05',
-      title: 'Attribution & Résultats Immuables',
-      desc: "Dépouillement des votes vérifiés, attribution de l'offre gagnante selon la majorité stricte et enregistrement définitif de la transaction sur la blockchain.",
-      icon: <Trophy className="w-5 h-5 text-emerald-400" />,
+      title: 'Attribution Immuable',
+      desc: 'Après dépouillement des votes, le Smart Contract proclame automatiquement le lauréat à la majorité absolue.',
+      icon: <Trophy className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />,
+      iconBg: 'bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/30',
     },
   ];
 
-  function FilePlusIcon() {
-    return <FileText className="w-5 h-5 text-indigo-400" />;
-  }
-
   return (
-    <div className="space-y-20 py-8">
+    <div className="space-y-20 py-4 sm:py-8">
       {/* Hero Section */}
-      <section className="relative text-center max-w-4xl mx-auto pt-6 pb-12">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 mb-6">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Plateforme Décentralisée B2B sur Ethereum Sepolia & IPFS</span>
-        </div>
+      <section className="relative rounded-[2.25rem] bg-white dark:bg-[#121B24] border border-slate-200/90 dark:border-slate-800 px-6 py-12 sm:px-12 sm:py-16 shadow-[0_2px_6px_rgba(15,23,42,0.03),0_20px_50px_-18px_rgba(15,23,42,0.08)] overflow-hidden text-center">
+        <div className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full bg-teal-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-28 w-96 h-96 rounded-full bg-amber-400/15 blur-3xl" />
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.15]">
-          Gestion Intègre & Décentralisée des{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-blue-500">
-            Appels d'Offres
-          </span>
-        </h1>
-
-        <p className="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
-          Éliminez la corruption et garantissez l'impartialité absolue des marchés publics grâce au protocole
-          cryptographique <strong className="text-white font-semibold">Commit-Reveal</strong> et au stockage décentralisé sur IPFS.
-        </p>
-
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button
-            size="lg"
-            variant="primary"
-            onClick={handleAccessPlatform}
-            isLoading={isConnecting}
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-          >
-            {isConnected ? 'Accéder à mon espace' : 'Connecter MetaMask'}
-          </Button>
-
-          <Button
-            size="lg"
-            variant="outline"
-            onClick={() => navigate('/tenders')}
-            leftIcon={<Layers className="w-4 h-4 text-slate-400" />}
-          >
-            Consulter les marchés ouverts
-          </Button>
-        </div>
-
-        {/* Feature Badges */}
-        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left border-t border-slate-800/80 pt-8">
-          <div className="p-3">
-            <h4 className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Confidentialité</h4>
-            <p className="text-sm font-medium text-slate-200 mt-1">Chiffrement scellé pré-dépouillement</p>
+        <div className="relative max-w-4xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 dark:bg-teal-500/12 border border-teal-200 dark:border-teal-500/30 text-xs font-bold text-teal-800 dark:text-teal-300 mb-6 shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <span>Infrastructure Souveraine des Marchés Publics • Ethereum Sepolia & IPFS</span>
           </div>
-          <div className="p-3">
-            <h4 className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Immuabilité</h4>
-            <p className="text-sm font-medium text-slate-200 mt-1">Smart Contracts Solidity audités</p>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.08]">
+            L'intégrité mathématique au service de vos{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-700 dark:from-teal-300 via-emerald-600 dark:via-emerald-400 to-cyan-700 dark:to-cyan-300">
+              Appels d'Offres
+            </span>
+          </h1>
+
+          <p className="mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+            Éliminez toute asymétrie d'information grâce au double protocole cryptographique{' '}
+            <strong className="text-slate-900 dark:text-white font-bold">Commit-Reveal</strong>, au contrôle de{' '}
+            <strong className="text-slate-900 dark:text-white font-bold">quorum on-chain</strong> et à l'automatisation intégrale des échéances.
+          </p>
+
+          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <Button
+              size="lg"
+              variant="primary"
+              onClick={handleAccessPlatform}
+              isLoading={isConnecting}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              {isConnected ? 'Accéder à mon espace' : 'Connecter MetaMask'}
+            </Button>
+
+            <Button
+              size="lg"
+              variant="secondary"
+              onClick={() => navigate('/tenders')}
+              leftIcon={<Layers className="w-4 h-4 text-teal-700 dark:text-teal-300" />}
+            >
+              Explorer les marchés ouverts
+            </Button>
           </div>
-          <div className="p-3">
-            <h4 className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Auditabilité</h4>
-            <p className="text-sm font-medium text-slate-200 mt-1">Preuves horodatées sur Sepolia</p>
-          </div>
-          <div className="p-3">
-            <h4 className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Stockage IPFS</h4>
-            <p className="text-sm font-medium text-slate-200 mt-1">Cahiers des charges sur Pinata</p>
+
+          {/* 4 Bento Pillars */}
+          <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+            {[
+              {
+                label: 'Confidentialité Totale',
+                value: 'Keccak-256',
+                sub: 'Offres & votes scellés par sel 256 bits',
+                icon: <Lock className="w-4 h-4 text-teal-700 dark:text-teal-300" />,
+                bg: 'bg-teal-50/60 dark:bg-teal-500/12 border-teal-200/80 dark:border-teal-500/30',
+              },
+              {
+                label: 'Transitions Autonomes',
+                value: 'Auto-Phase',
+                sub: 'Synchronisation on-chain sans clic manuel',
+                icon: <Cpu className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />,
+                bg: 'bg-emerald-50/60 dark:bg-emerald-500/12 border-emerald-200/80 dark:border-emerald-500/30',
+              },
+              {
+                label: 'Gouvernance Jury',
+                value: 'Quorum S1 / S2',
+                sub: 'Snapshot immuable & 2e convocation',
+                icon: <Users2 className="w-4 h-4 text-violet-700 dark:text-violet-300" />,
+                bg: 'bg-violet-50/60 dark:bg-violet-500/12 border-violet-200/80 dark:border-violet-500/30',
+              },
+              {
+                label: 'Intégrité Documentaire',
+                value: 'IPFS Pinata',
+                sub: 'CID hors ligne puis publication certifiée',
+                icon: <CheckCircle2 className="w-4 h-4 text-amber-700 dark:text-amber-300" />,
+                bg: 'bg-amber-50/60 dark:bg-amber-500/12 border-amber-200/80 dark:border-amber-500/30',
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className={`p-4 rounded-2xl border ${item.bg} transition-transform hover:-translate-y-0.5`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    {item.label}
+                  </span>
+                  {item.icon}
+                </div>
+                <p className="text-lg font-extrabold text-slate-900 dark:text-white font-mono">{item.value}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-snug">{item.sub}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Commit-Reveal Deep Dive */}
-      <section className="bg-gradient-to-b from-slate-900/80 to-slate-950 border border-slate-800 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-xs font-semibold text-indigo-400 mb-4">
+      {/* Focus Protocole Commit-Reveal (Contraste Éditorial Sombre Émeraude/Obsidienne) */}
+      <section className="relative rounded-[2.25rem] bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white p-8 sm:p-12 overflow-hidden shadow-xl">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-teal-400/20 blur-3xl" />
+
+        <div className="relative max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-xs font-bold text-teal-200 mb-4">
             <KeyRound className="w-3.5 h-3.5" />
-            <span>Focus Sécurité Mathématique</span>
+            <span>Architecture Cryptographique</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Comment fonctionne le protocole Commit-Reveal ?
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Pourquoi le protocole Commit-Reveal garantit une équité absolue ?
           </h2>
-          <p className="text-slate-300 mt-3 leading-relaxed">
-            Dans un appel d'offres classique, révéler son offre avant la fin de la période de soumission expose au risque
-            de fuite ou de collusion. Sur la blockchain publique, chaque transaction est visible.
-          </p>
-          <p className="text-slate-300 mt-2 leading-relaxed">
-            Pour garantir une concurrence loyale, le système impose deux étapes distinctes :
+          <p className="text-teal-100/85 mt-3 text-sm sm:text-base leading-relaxed">
+            Sur une blockchain publique, envoyer un prix en clair permettrait aux concurrents de le lire avant la clôture. TenderChain sépare mathématiquement le dépôt de la preuve et la révélation des valeurs :
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-slate-950/70 border border-blue-900/30 rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-sm">1</span>
-              <h3 className="text-base font-semibold text-white">Phase de Commit (Engagement)</h3>
+        <div className="relative mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-teal-400 text-slate-950 flex items-center justify-center font-extrabold text-sm font-mono">
+                01
+              </span>
+              <h3 className="text-base font-bold text-white">Phase Commit (Scellement Secret)</h3>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-4">
-              L'entreprise génère un sel aléatoire secret de 256 bits (<code className="text-blue-300 bg-slate-900 px-1 py-0.5 rounded">salt</code>) et calcule localement :
+            <p className="text-xs sm:text-sm text-teal-100/85 leading-relaxed">
+              Le navigateur génère un secret aléatoire 256 bits (<code className="text-amber-300 font-semibold">salt</code>) et pré-calcule le CID du PDF en RAM sans rien publier sur IPFS :
             </p>
-            <div className="bg-slate-900/90 rounded-xl p-3 font-mono text-xs text-blue-300 border border-slate-800 overflow-x-auto">
+            <div className="rounded-2xl bg-slate-950/80 p-3.5 font-mono text-xs text-teal-300 border border-white/10 overflow-x-auto">
               keccak256(abi.encode(contract, chainId, tenderId, sender, montant, delai, hashDoc, salt))
             </div>
-            <p className="text-xs text-slate-400 mt-3">
-              Seul ce hash d'engagement est transmis à la blockchain. Le montant et les conditions demeurent totalement secrets.
-            </p>
           </div>
 
-          <div className="bg-slate-950/70 border border-amber-900/30 rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">2</span>
-              <h3 className="text-base font-semibold text-white">Phase de Reveal (Révélation)</h3>
+          <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm font-mono">
+                02
+              </span>
+              <h3 className="text-base font-bold text-white">Phase Reveal (Preuve d'Authenticité)</h3>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-4">
-              Après clôture de la soumission, l'entreprise révèle son montant, son délai et son <code className="text-amber-300 bg-slate-900 px-1 py-0.5 rounded">salt</code>.
+            <p className="text-xs sm:text-sm text-teal-100/85 leading-relaxed">
+              Une fois la soumission fermée pour tous, l'entreprise révèle ses données et son PDF. Le Smart Contract recalcule et vérifie l'empreinte à l'octet près :
             </p>
-            <div className="bg-slate-900/90 rounded-xl p-3 font-mono text-xs text-amber-300 border border-slate-800 overflow-x-auto">
-              require(hashCalcule == commitment, "Commitment mismatch");
+            <div className="rounded-2xl bg-slate-950/80 p-3.5 font-mono text-xs text-amber-300 border border-white/10 overflow-x-auto">
+              require(hashCalcule == o.commitment, "Commitment mismatch");
             </div>
-            <p className="text-xs text-slate-400 mt-3">
-              Le smart contract recalcule instantanément le hash. S'il correspond au hash initial, l'offre est officiellement validée.
-            </p>
           </div>
         </div>
       </section>
 
-      {/* 5-Step Process */}
+      {/* 5-Step Lifecycle */}
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl font-bold text-white tracking-tight">Le cycle de vie d'un appel d'offres</h2>
-          <p className="text-slate-400 mt-2 text-sm">
-            Une gouvernance rigoureuse orchestrée par les smart contracts Solidity déployés sur Ethereum Sepolia.
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Cycle de vie automatisé de bout en bout
+          </h2>
+          <p className="text-slate-600 dark:text-slate-400 mt-2 text-sm">
+            Chaque transition est surveillée et validée sur Ethereum Sepolia par <code className="text-teal-800 dark:text-teal-300 font-semibold">Registry.sol</code> et <code className="text-teal-800 dark:text-teal-300 font-semibold">TenderManager.sol</code>.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {steps.map((st) => (
-            <Card key={st.num} className="flex flex-col justify-between hover:border-slate-700">
+            <Card key={st.num} hoverable className="flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-black text-slate-700 font-mono">{st.num}</span>
-                  <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/50">{st.icon}</div>
+                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80">
+                    Étape {st.num}
+                  </span>
+                  <div className={`p-2.5 rounded-2xl border ${st.iconBg}`}>
+                    {st.icon}
+                  </div>
                 </div>
-                <h3 className="text-sm font-semibold text-white mb-2 leading-snug">{st.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{st.desc}</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2 leading-snug">{st.title}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{st.desc}</p>
               </div>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* Call to action */}
-      <section className="text-center py-10 bg-blue-950/20 border border-blue-900/30 rounded-3xl p-8 max-w-4xl mx-auto">
-        <ShieldCheck className="w-12 h-12 text-blue-400 mx-auto mb-4" />
-        <h3 className="text-2xl font-bold text-white">Prêt à tester la transparence Web3 ?</h3>
-        <p className="text-slate-300 text-sm max-w-xl mx-auto mt-2 mb-6">
-          Connectez votre portefeuille MetaMask ou explorez la plateforme en mode démonstration interactive.
+      {/* Final CTA */}
+      <section className="text-center rounded-[2.25rem] bg-gradient-to-br from-teal-50 dark:from-teal-950/40 via-white dark:via-[#121B24] to-amber-50/60 dark:to-amber-950/20 border border-teal-200/80 dark:border-teal-500/30 p-8 sm:p-12 max-w-4xl mx-auto shadow-sm">
+        <div className="w-14 h-14 rounded-full bg-teal-600 flex items-center justify-center mx-auto mb-5 text-white shadow-md">
+          <ShieldCheck className="w-7 h-7" />
+        </div>
+        <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Prêt à expérimenter TenderChain ?
+        </h3>
+        <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl mx-auto mt-2.5 mb-7 leading-relaxed">
+          Connectez votre portefeuille MetaMask (détection automatique Admin / Jury / Entreprise) ou testez instantanément les 3 rôles en Mode Démonstration.
         </p>
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
           <Button variant="primary" size="lg" onClick={handleAccessPlatform}>
             Lancer l'application
           </Button>
           {!isDemoMode && (
-            <Button variant="secondary" size="lg" onClick={toggleDemoMode} leftIcon={<Sparkles className="w-4 h-4 text-amber-400" />}>
-              Activer le Mode Démo
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={toggleDemoMode}
+              leftIcon={<Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
+            >
+              Explorer en Mode Démo
             </Button>
           )}
         </div>

@@ -1,10 +1,141 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
+  :root {
+    --bg-canvas: #f3f5f8;
+    --ink-primary: #0f172a;
+  }
+
+  html.dark {
+    --bg-canvas: #0b1117;
+    --ink-primary: #f1f5f9;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  code, pre {
+
+  h1, h2, h3, h4 {
+    font-family: 'Instrument Sans', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
   }
+
+  /* Champs de formulaire adaptés aux modes Clair et Sombre */
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  html.dark select,
+  html.dark textarea {
+    background-color: #0f1720;
+    color: #f1f5f9;
+    border-color: #263445;
+  }
+
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"])::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
+  }
+
+  html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"])::placeholder,
+  html.dark textarea::placeholder {
+    color: #64748b;
+  }
+
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+  }
+
+  html.dark input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+  html.dark select:focus,
+  html.dark textarea:focus {
+    border-color: #2dd4bf !important;
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.16);
+  }
+
+  /* Scrollbars Clair & Sombre */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #eef2f6;
+  }
+  html.dark ::-webkit-scrollbar-track {
+    background: #0b1117;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #263445;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #0d9488;
+  }
+}
+
+/* Grille architecturale fine adaptée aux deux modes */
+.bg-architectural-dots {
+  background-image: radial-gradient(rgba(15, 118, 110, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html.dark .bg-architectural-dots {
+  background-image: radial-gradient(rgba(45, 212, 191, 0.09) 1px, transparent 1px);
+}
+
+/* Animations fluides */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.shimmer-bar {
+  background-size: 200% 100%;
+  animation: shimmerSweep 2.6s linear infinite;
 }

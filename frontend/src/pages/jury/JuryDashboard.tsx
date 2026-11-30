@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useWallet } from '../../contexts/WalletContext';
 import { TenderService } from '../../services/blockchain/tenderService';
 import { MOCK_TENDERS } from '../../services/mock/mockData';
-import { Card, CardHeader } from '../../components/ui/Card';
+import { Card, CardHeader, StatCard } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import {
@@ -102,15 +102,15 @@ export const JuryDashboard: React.FC = () => {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Espace Membre du Jury
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Suivez le quorum en temps réel, évaluez les offres révélées et engagez/révélez votre vote scellé.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Button
             variant="secondary"
             size="sm"
@@ -121,11 +121,10 @@ export const JuryDashboard: React.FC = () => {
             Actualiser
           </Button>
           <Button
-            variant="primary"
+            variant="purple"
             size="sm"
             onClick={() => navigate('/jury/votes')}
             leftIcon={<Vote className="w-4 h-4" />}
-            className="bg-purple-600 hover:bg-purple-500"
           >
             Suivi des Votes & Quorum
           </Button>
@@ -134,68 +133,51 @@ export const JuryDashboard: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-            <Users2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Marchés Assignés</p>
-            <p className="text-2xl font-bold text-white mt-0.5">{juryTenders.length}</p>
-          </div>
-        </Card>
-
-        <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-            <Vote className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Scrutins Commit</p>
-            <p className="text-2xl font-bold text-white mt-0.5">{voteCommitPhaseTenders.length}</p>
-          </div>
-        </Card>
-
-        <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Votes à Révéler</p>
-            <p className="text-2xl font-bold text-amber-400 mt-0.5">{voteRevealPhaseTenders.length}</p>
-          </div>
-        </Card>
-
-        <Card className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <Award className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Clôturés</p>
-            <p className="text-2xl font-bold text-white mt-0.5">
-              {juryTenders.filter((t) => t.estCloture).length}
-            </p>
-          </div>
-        </Card>
+        <StatCard
+          label="Marchés Assignés"
+          value={juryTenders.length}
+          icon={<Users2 className="w-5 h-5" />}
+          tone="purple"
+        />
+        <StatCard
+          label="Scrutins Commit"
+          value={voteCommitPhaseTenders.length}
+          icon={<Vote className="w-5 h-5" />}
+          tone="blue"
+        />
+        <StatCard
+          label="Votes à Révéler"
+          value={voteRevealPhaseTenders.length}
+          icon={<Clock className="w-5 h-5" />}
+          tone="amber"
+        />
+        <StatCard
+          label="Clôturés"
+          value={juryTenders.filter((t) => t.estCloture).length}
+          icon={<Award className="w-5 h-5" />}
+          tone="emerald"
+        />
       </div>
 
       {/* Alerte Scrutin Commit actif */}
       {voteCommitPhaseTenders.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-purple-950/40 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-3xl bg-violet-50 dark:bg-violet-500/12 border border-violet-200 dark:border-violet-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Vote className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+            <Vote className="w-5 h-5 text-violet-700 dark:text-violet-300 shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-semibold text-purple-200">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 Session de Vote Ouverte : {voteCommitPhaseTenders.length} marché(s) en phase Commit
               </h4>
-              <p className="text-xs text-purple-300/80 mt-0.5">
+              <p className="text-xs text-violet-900/85 dark:text-violet-200/85 mt-0.5">
                 Le vote reste ouvert à tous les jurés jusqu'à la date limite. À l'échéance, si le quorum requis est atteint, la phase de révélation s'ouvrira automatiquement.
               </p>
             </div>
           </div>
           <Button
-            variant="primary"
+            variant="purple"
             size="sm"
             onClick={() => navigate(`/jury/votes?tenderId=${voteCommitPhaseTenders[0]!.id}`)}
-            className="bg-purple-600 hover:bg-purple-500 shadow-purple-600/20 shrink-0"
+            className="shrink-0"
           >
             Engager mon vote
           </Button>
@@ -204,23 +186,23 @@ export const JuryDashboard: React.FC = () => {
 
       {/* Alerte Révélation active */}
       {voteRevealPhaseTenders.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-amber-950/40 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-3xl bg-amber-50 dark:bg-amber-500/12 border border-amber-200 dark:border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <KeyRound className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <KeyRound className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-semibold text-amber-200">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 Dépouillement ouvert : {voteRevealPhaseTenders.length} marché(s) en attente de révélation de votre vote
               </h4>
-              <p className="text-xs text-amber-300/80 mt-0.5">
+              <p className="text-xs text-amber-900/85 dark:text-amber-200/85 mt-0.5">
                 Révélez votre vote engagé avant l'expiration de la phase Reveal.
               </p>
             </div>
           </div>
           <Button
-            variant="primary"
+            variant="amber"
             size="sm"
             onClick={() => navigate(`/jury/votes?tenderId=${voteRevealPhaseTenders[0]!.id}`)}
-            className="bg-amber-600 hover:bg-amber-500 shadow-amber-600/20 shrink-0"
+            className="shrink-0"
           >
             Révéler mon vote
           </Button>
@@ -234,41 +216,41 @@ export const JuryDashboard: React.FC = () => {
         />
 
         {juryTenders.length === 0 ? (
-          <div className="text-center py-12 text-slate-400">
-            <Users2 className="w-10 h-10 mx-auto text-slate-600 mb-3" />
+          <div className="text-center py-12 text-slate-500 dark:text-slate-400">
+            <Users2 className="w-10 h-10 mx-auto text-slate-300 mb-3" />
             <p className="text-sm">Vous n'êtes actuellement assigné à aucun appel d'offres.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800">
+              <thead className="text-xs uppercase bg-slate-50 dark:bg-[#0E161F] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700/80">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Marché</th>
-                  <th className="py-3 px-4 font-semibold">Phase & Session</th>
-                  <th className="py-3 px-4 font-semibold">Quorum / Votes</th>
-                  <th className="py-3 px-4 font-semibold">Temps Restant</th>
-                  <th className="py-3 px-4 font-semibold">Mon Statut</th>
-                  <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                  <th className="py-3.5 px-4 font-bold">Marché</th>
+                  <th className="py-3.5 px-4 font-bold">Phase & Session</th>
+                  <th className="py-3.5 px-4 font-bold">Quorum / Votes</th>
+                  <th className="py-3.5 px-4 font-bold">Temps Restant</th>
+                  <th className="py-3.5 px-4 font-bold">Mon Statut</th>
+                  <th className="py-3.5 px-4 font-bold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 bg-white dark:bg-[#121B24]">
                 {juryTenders.map((t) => {
                   const hasCommitted = committedTenderIds.includes(t.id);
                   const hasRevealed = revealedTenderIds.includes(t.id);
                   const deadline = getActivePhaseDeadline(t);
 
                   return (
-                    <tr key={t.id} className="hover:bg-slate-800/20 transition-colors">
-                      <td className="py-4 px-4 font-medium text-white">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-purple-400 bg-purple-950 px-2 py-0.5 rounded border border-purple-900/50">
+                    <tr key={t.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/45 transition-colors">
+                      <td className="py-4 px-4 font-medium text-slate-900 dark:text-white">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-xs font-bold text-violet-800 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/12 px-2.5 py-0.5 rounded-full border border-violet-200 dark:border-violet-500/30">
                             #{t.id}
                           </span>
                           <div>
-                            <span className="block truncate max-w-xs">
+                            <span className="block font-bold truncate max-w-xs">
                               {t.title || `Appel d'offres n°${t.id}`}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
                               {t.nombreOffres} offre(s) déposée(s)
                             </span>
                           </div>
@@ -278,40 +260,40 @@ export const JuryDashboard: React.FC = () => {
                       <td className="py-4 px-4 space-y-1">
                         <Badge phase={t.etat} />
                         {t.numeroSession === 2 && (
-                          <div className="text-[11px] font-semibold text-amber-400">
+                          <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                             2e Convocation (Session 2)
                           </div>
                         )}
                       </td>
 
                       <td className="py-4 px-4 text-xs font-mono">
-                        <div className="text-white font-semibold">
+                        <div className="text-slate-900 dark:text-white font-bold">
                           {t.nombreVotesEngages} / {t.quorumRequis} requis
                         </div>
-                        <div className="text-slate-500">({t.totalMembres} jurés inscrits)</div>
+                        <div className="text-slate-500 dark:text-slate-400">({t.totalMembres} jurés inscrits)</div>
                       </td>
 
-                      <td className="py-4 px-4 text-xs text-slate-300 font-mono">
+                      <td className="py-4 px-4 text-xs text-teal-700 dark:text-teal-300 font-bold font-mono">
                         {deadline > 0 ? formatRemainingTime(deadline) : '—'}
                       </td>
 
                       <td className="py-4 px-4 text-xs">
                         {t.etat < TenderPhase.EngagementVotes && (
-                          <span className="text-slate-500">Attente révélation offres</span>
+                          <span className="text-slate-500 dark:text-slate-400">Attente révélation offres</span>
                         )}
                         {t.etat === TenderPhase.EngagementVotes &&
                           (hasCommitted ? (
-                            <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                            <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Vote engagé ✓
                             </span>
                           ) : (
-                            <span className="text-purple-400 font-semibold animate-pulse">
+                            <span className="text-violet-700 dark:text-violet-300 font-bold animate-pulse">
                               Vote non encore engagé
                             </span>
                           ))}
                         {t.etat === TenderPhase.QuorumNonAtteint && (
-                          <span className="text-amber-300">
+                          <span className="text-amber-700 dark:text-amber-300 font-semibold">
                             {hasCommitted
                               ? 'Vote S1 conservé (attente S2)'
                               : 'En attente ouverture S2'}
@@ -319,22 +301,22 @@ export const JuryDashboard: React.FC = () => {
                         )}
                         {t.etat === TenderPhase.RevelationVotes &&
                           (hasRevealed ? (
-                            <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                            <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Vote révélé ✓
                             </span>
                           ) : hasCommitted ? (
-                            <span className="text-amber-400 font-semibold animate-pulse">
+                            <span className="text-amber-700 dark:text-amber-300 font-bold animate-pulse">
                               À révéler maintenant
                             </span>
                           ) : (
-                            <span className="text-slate-500">Non votant</span>
+                            <span className="text-slate-400">Non votant</span>
                           ))}
                         {t.etat === TenderPhase.Cloture && (
-                          <span className="text-slate-400">Clôturé</span>
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">Clôturé</span>
                         )}
                         {t.etat === TenderPhase.QuorumNonAtteintFinal && (
-                          <span className="text-rose-400">Quorum final non atteint</span>
+                          <span className="text-rose-700 dark:text-rose-300 font-semibold">Quorum final non atteint</span>
                         )}
                       </td>
 
@@ -350,11 +332,10 @@ export const JuryDashboard: React.FC = () => {
 
                         {t.etat === TenderPhase.EngagementVotes && !hasCommitted && (
                           <Button
-                            variant="primary"
+                            variant="purple"
                             size="sm"
                             onClick={() => navigate(`/jury/votes?tenderId=${t.id}`)}
                             leftIcon={<Vote className="w-3.5 h-3.5" />}
-                            className="bg-purple-600 hover:bg-purple-500"
                           >
                             Engager mon vote
                           </Button>
@@ -362,11 +343,10 @@ export const JuryDashboard: React.FC = () => {
 
                         {t.etat === TenderPhase.RevelationVotes && hasCommitted && !hasRevealed && (
                           <Button
-                            variant="primary"
+                            variant="amber"
                             size="sm"
                             onClick={() => navigate(`/jury/votes?tenderId=${t.id}`)}
                             leftIcon={<KeyRound className="w-3.5 h-3.5" />}
-                            className="bg-amber-600 hover:bg-amber-500"
                           >
                             Révéler mon vote
                           </Button>

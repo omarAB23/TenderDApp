@@ -49,7 +49,7 @@ function getVoteStorageKeys(contractAddress: string, tenderId: number, juryAddre
   const lowerContract = (contractAddress || 'demo').toLowerCase();
   return [
     `jury_vote_${lowerContract}_${tenderId}_${lowerAcc}`,
-    `jury_vote_${tenderId}_${lowerAcc}`, // Rétrocompatibilité
+    `jury_vote_${tenderId}_${lowerAcc}`,
   ];
 }
 
@@ -105,22 +105,18 @@ export const JuryVotingPage: React.FC = () => {
   const [isAuthorizedInSnapshot, setIsAuthorizedInSnapshot] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // Horloge locale 1s pour actualiser le compte à rebours visuel
   const [, setClockTick] = useState<number>(0);
 
-  // État Commit & Sauvegarde du vote
   const [voteSalt, setVoteSalt] = useState<string>(() => generateSalt());
   const [hasCommittedVote, setHasCommittedVote] = useState<boolean>(false);
   const [hasRevealedVote, setHasRevealedVote] = useState<boolean>(false);
   const [justCommittedSuccess, setJustCommittedSuccess] = useState<boolean>(false);
   const [justRevealedSuccess, setJustRevealedSuccess] = useState<boolean>(false);
 
-  // État Reveal (chargé depuis localStorage ou import JSON)
   const [savedVote, setSavedVote] = useState<SavedVoteCommitment | null>(null);
   const [revealOfferId, setRevealOfferId] = useState<number>(0);
   const [revealSalt, setRevealSalt] = useState<string>('');
 
-  // Modal Transaction
   const [txState, setTxState] = useState<TxState>('idle');
   const [txHash, setTxHash] = useState<string>('');
   const [txError, setTxError] = useState<string>('');
@@ -150,7 +146,6 @@ export const JuryVotingPage: React.FC = () => {
 
         let targetId = selectedTenderId;
         if (!targetId && loadedTenders.length > 0) {
-          // Privilégier un marché en phase de vote ayant des offres, sinon un marché avec offres
           const bestMatch =
             loadedTenders.find(
               (t) =>
@@ -245,7 +240,6 @@ export const JuryVotingPage: React.FC = () => {
     void fetchAllData(false);
   }, [fetchAllData]);
 
-  // Abonnement automatique aux événements blockchain + synchronisation périodique
   useEffect(() => {
     if (isDemoMode) return;
     return TenderService.subscribeToUpdates(() => {
@@ -253,7 +247,6 @@ export const JuryVotingPage: React.FC = () => {
     }, 10000);
   }, [fetchAllData, isDemoMode]);
 
-  // Régénérer un nouveau salt lorsqu'on change d'appel d'offres et réinitialiser les bannières locales
   useEffect(() => {
     setVoteSalt(generateSalt());
     setJustCommittedSuccess(false);
@@ -361,7 +354,6 @@ export const JuryVotingPage: React.FC = () => {
       createdAt: Date.now(),
     };
 
-    // Sauvegarde automatique locale AVANT l'envoi de la transaction afin de ne jamais perdre le salt
     persistSavedVote(contractAddr, selectedTenderId, account, backupPayload);
 
     if (isDemoMode) {
@@ -524,10 +516,10 @@ export const JuryVotingPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Suivi du Quorum & Vote Scellé du Jury
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Examinez les offres révélées, engagez votre vote secret puis révélez-le lors du dépouillement automatique.
           </p>
         </div>
@@ -543,15 +535,15 @@ export const JuryVotingPage: React.FC = () => {
       </div>
 
       {/* Sélecteur d'appel d'offres */}
-      <Card className="p-4">
+      <Card className="p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
             Appel d'offres concerné :
           </span>
           <select
             value={selectedTenderId}
             onChange={(e) => setSelectedTenderId(Number(e.target.value))}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+            className="bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-full px-4 py-2 text-sm font-medium text-slate-900 dark:text-white"
           >
             {tenders.map((t) => (
               <option key={t.id} value={t.id}>
@@ -564,11 +556,11 @@ export const JuryVotingPage: React.FC = () => {
 
       {/* Alerte si non autorisé dans le snapshot */}
       {!isAuthorizedInSnapshot && currentTender && (
-        <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30 flex items-start gap-3 text-xs text-rose-200">
-          <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-3xl bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/30 flex items-start gap-3 text-xs text-rose-900 dark:text-rose-200">
+          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold">Hors du snapshot du jury pour ce marché</p>
-            <p className="text-rose-300/80 mt-0.5">
+            <p className="font-bold">Hors du snapshot du jury pour ce marché</p>
+            <p className="text-rose-800 dark:text-rose-300 mt-0.5">
               Votre adresse ne faisait pas partie du jury enregistré lors de la création de l'appel d'offres #{currentTender.id}. Vous ne pouvez pas voter sur ce marché.
             </p>
           </div>
@@ -577,11 +569,11 @@ export const JuryVotingPage: React.FC = () => {
 
       {/* Tableau de suivi temps réel du marché, de la session et du quorum */}
       {currentTender && (
-        <Card className="space-y-5 border-slate-800">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <Card className="space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="font-mono text-xs font-bold text-purple-400 bg-purple-950 px-2.5 py-0.5 rounded border border-purple-900/50">
+                <span className="font-mono text-xs font-bold text-violet-800 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/12 px-3 py-0.5 rounded-full border border-violet-200 dark:border-violet-500/30">
                   Marché #{currentTender.id}
                 </span>
                 <Badge phase={currentTender.etat} />
@@ -589,21 +581,21 @@ export const JuryVotingPage: React.FC = () => {
                   <Badge variant="amber">2e Convocation (Session 2)</Badge>
                 )}
               </div>
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
                 {currentTender.title || `Appel d'offres n°${currentTender.id}`}
               </h2>
-              <p className="text-xs text-slate-400 mt-1">{getSessionStatusLabel(currentTender)}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{getSessionStatusLabel(currentTender)}</p>
             </div>
 
-            <div className="text-left md:text-right text-xs space-y-1 shrink-0 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-              <div className="text-slate-400">
+            <div className="text-left md:text-right text-xs space-y-1 shrink-0 bg-slate-50 dark:bg-[#0E161F] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700/80">
+              <div className="text-slate-600 dark:text-slate-400">
                 Temps restant :{' '}
-                <strong className="text-blue-400 font-mono">
+                <strong className="text-teal-700 dark:text-teal-300 font-mono">
                   {activeDeadline > 0 ? formatRemainingTime(activeDeadline) : 'Terminé'}
                 </strong>
               </div>
               {activeDeadline > 0 && (
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Échéance : {formatDateTime(activeDeadline)}
                 </div>
               )}
@@ -612,31 +604,31 @@ export const JuryVotingPage: React.FC = () => {
 
           {/* Indicateurs Quorum & Session */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
-              <span className="text-[11px] text-slate-400 uppercase font-semibold">Jurés du Marché</span>
-              <p className="text-xl font-bold text-white mt-1 flex items-center gap-1.5">
-                <Users2 className="w-4 h-4 text-purple-400" />
+            <div className="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-500/12 border border-violet-200/80 dark:border-violet-500/30">
+              <span className="text-[11px] text-violet-800 dark:text-violet-300 uppercase font-bold">Jurés du Marché</span>
+              <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1 flex items-center gap-1.5 font-mono">
+                <Users2 className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                 {currentTender.totalMembres}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
-              <span className="text-[11px] text-slate-400 uppercase font-semibold">Quorum Requis</span>
-              <p className="text-xl font-bold text-amber-400 mt-1 font-mono">
+            <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-500/12 border border-amber-200/80 dark:border-amber-500/30">
+              <span className="text-[11px] text-amber-800 dark:text-amber-300 uppercase font-bold">Quorum Requis</span>
+              <p className="text-xl font-extrabold text-amber-800 dark:text-amber-300 mt-1 font-mono">
                 {currentTender.quorumRequis} vote(s)
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
-              <span className="text-[11px] text-slate-400 uppercase font-semibold">Votes Engagés</span>
-              <p className="text-xl font-bold text-blue-400 mt-1 font-mono">
+            <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-500/12 border border-teal-200/80 dark:border-teal-500/30">
+              <span className="text-[11px] text-teal-800 dark:text-teal-300 uppercase font-bold">Votes Engagés</span>
+              <p className="text-xl font-extrabold text-teal-800 dark:text-teal-300 mt-1 font-mono">
                 {currentTender.nombreVotesEngages} / {currentTender.quorumRequis}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
-              <span className="text-[11px] text-slate-400 uppercase font-semibold">Session Actuelle</span>
-              <p className="text-sm font-bold text-white mt-1.5">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80">
+              <span className="text-[11px] text-slate-600 dark:text-slate-400 uppercase font-bold">Session Actuelle</span>
+              <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-1.5">
                 {currentTender.numeroSession === 2 ? 'Session 2 (2e convocation)' : 'Session 1 (Initiale)'}
               </p>
             </div>
@@ -645,15 +637,15 @@ export const JuryVotingPage: React.FC = () => {
           {/* Barre de progression du quorum */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">
+              <span className="text-slate-600 dark:text-slate-400 font-medium">
                 Progression du quorum ({currentTender.nombreVotesEngages} vote(s) engagé(s) sur{' '}
                 {currentTender.quorumRequis} requis)
               </span>
               <span
-                className={`font-semibold ${
+                className={`font-bold ${
                   currentTender.nombreVotesEngages >= currentTender.quorumRequis
-                    ? 'text-emerald-400'
-                    : 'text-purple-400'
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-violet-700 dark:text-violet-300'
                 }`}
               >
                 {currentTender.nombreVotesEngages >= currentTender.quorumRequis
@@ -661,12 +653,12 @@ export const JuryVotingPage: React.FC = () => {
                   : `${quorumProgressPct}%`}
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+            <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200 dark:border-slate-700/80">
               <div
-                className={`h-full transition-all duration-500 ${
+                className={`h-full rounded-full transition-all duration-500 shimmer-bar ${
                   currentTender.nombreVotesEngages >= currentTender.quorumRequis
-                    ? 'bg-emerald-500'
-                    : 'bg-purple-500'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                    : 'bg-gradient-to-r from-violet-600 to-purple-500'
                 }`}
                 style={{ width: `${quorumProgressPct}%` }}
               />
@@ -679,12 +671,12 @@ export const JuryVotingPage: React.FC = () => {
       {currentTender && isAuthorizedInSnapshot && (
         <>
           {justCommittedSuccess && (
-            <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-emerald-200">
+            <div className="p-5 rounded-3xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-emerald-900 dark:text-emerald-200">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <div>
-                  <p className="font-semibold text-sm text-white">Vote engagé avec succès.</p>
-                  <p className="text-emerald-300/80 mt-0.5">
+                  <p className="font-bold text-sm text-slate-900 dark:text-white">Vote engagé avec succès.</p>
+                  <p className="text-emerald-800 dark:text-emerald-300 mt-0.5">
                     Votre choix reste strictement confidentiel jusqu'à l'ouverture automatique de la phase de révélation.
                   </p>
                 </div>
@@ -701,9 +693,9 @@ export const JuryVotingPage: React.FC = () => {
           )}
 
           {justRevealedSuccess && (
-            <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 flex items-center gap-2.5 text-xs text-emerald-200">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="font-semibold text-sm text-white">
+            <div className="p-5 rounded-3xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-emerald-200">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="font-bold text-sm text-slate-900 dark:text-white">
                 Vote révélé avec succès. Votre suffrage est enregistré sur la blockchain.
               </span>
             </div>
@@ -711,11 +703,9 @@ export const JuryVotingPage: React.FC = () => {
         </>
       )}
 
-      {/* =====================================================================
-          1. PHASE ENGAGEMENT VOTES (COMMIT — SESSION 1 OU SESSION 2)
-         ===================================================================== */}
+      {/* 1. PHASE ENGAGEMENT VOTES (COMMIT) */}
       {currentTender && isPhaseCommit && (
-        <Card className="border-purple-900/50 space-y-6">
+        <Card className="border-violet-200 dark:border-violet-500/30 space-y-6">
           <CardHeader
             title={
               currentTender.numeroSession === 2
@@ -726,10 +716,10 @@ export const JuryVotingPage: React.FC = () => {
           />
 
           {hasCommittedVote ? (
-            <div className="p-6 rounded-2xl bg-slate-950/70 border border-emerald-500/30 text-center space-y-3">
-              <CheckCircle2 className="w-11 h-11 text-emerald-400 mx-auto" />
-              <h4 className="text-base font-bold text-white">Vote déjà engagé.</h4>
-              <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+            <div className="p-8 rounded-3xl bg-emerald-50/70 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 text-center space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">Vote déjà engagé.</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                 Votre engagement secret est enregistré sur Ethereum (1 seul vote autorisé par juré et par appel d'offres). Le scrutin reste ouvert aux autres membres du jury jusqu'à la date limite ; si le quorum minimal ({currentTender.quorumRequis}) est atteint à l'échéance, la phase de révélation s'ouvrira automatiquement.
               </p>
               {savedVote && (
@@ -746,30 +736,30 @@ export const JuryVotingPage: React.FC = () => {
               )}
             </div>
           ) : !isCommitWindowOpen ? (
-            <div className="p-6 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-center space-y-2">
-              <Clock className="w-9 h-9 text-amber-400 mx-auto" />
-              <h4 className="text-base font-bold text-white">Phase de vote terminée.</h4>
-              <p className="text-xs text-amber-200/80">
+            <div className="p-8 rounded-3xl bg-amber-50 dark:bg-amber-500/12 border border-amber-200 dark:border-amber-500/30 text-center space-y-2">
+              <Clock className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
+              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">Phase de vote terminée.</h4>
+              <p className="text-xs text-amber-800 dark:text-amber-300">
                 L'échéance de cette session est atteinte. Le service d'automatisation synchronise la transition sur Ethereum...
               </p>
             </div>
           ) : offers.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-400">
+            <div className="p-8 rounded-3xl bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 text-center text-xs text-slate-500 dark:text-slate-400">
               Aucune offre révélée et éligible n'est disponible sur cet appel d'offres.
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30 flex items-center justify-between gap-3 text-xs text-purple-200">
+              <div className="p-4 rounded-2xl bg-violet-50 dark:bg-violet-500/12 border border-violet-200 dark:border-violet-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-violet-900 dark:text-violet-200">
                 <span>
                   Statut de votre participation : <strong>Vote non encore engagé.</strong>
                 </span>
-                <span className="text-[11px] text-purple-300/80">
+                <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-300">
                   Salt aléatoire 256 bits généré et sauvegardé automatiquement
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-3">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">
                   Offres révélées et éligibles au vote ({offers.length}) *
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -779,56 +769,56 @@ export const JuryVotingPage: React.FC = () => {
                       <div
                         key={off.id}
                         onClick={() => setSelectedOfferId(off.id)}
-                        className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                        className={`p-5 rounded-3xl border-2 cursor-pointer transition-all duration-200 ${
                           isSelected
-                            ? 'bg-purple-950/40 border-purple-500 ring-1 ring-purple-500/50 shadow-lg shadow-purple-900/20'
-                            : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                            ? 'bg-violet-50/90 dark:bg-violet-500/18 border-violet-600 shadow-md -translate-y-0.5'
+                            : 'bg-slate-50/70 dark:bg-[#0E161F]/80 border-slate-200 dark:border-slate-700/80 hover:border-violet-300 hover:bg-white dark:hover:bg-[#16222D]'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-3">
-                          <span className="font-mono text-xs font-bold text-white bg-slate-900 px-2.5 py-1 rounded border border-slate-700">
+                          <span className="font-mono text-xs font-bold text-violet-900 dark:text-violet-200 bg-white dark:bg-[#121B24] px-3 py-1 rounded-full border border-violet-200 dark:border-violet-500/30">
                             Offre #{off.id}
                           </span>
-                          <span className="text-xs font-mono text-purple-300">
+                          <span className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
                             {formatAddress(off.entreprise, 6)}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs font-mono mb-3">
-                          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                            <span className="text-[10px] text-slate-500 uppercase block">Montant</span>
-                            <span className="text-white font-bold flex items-center gap-1 mt-0.5">
-                              <Coins className="w-3.5 h-3.5 text-amber-400" />
+                          <div className="p-3 rounded-2xl bg-white dark:bg-[#121B24] border border-slate-200/80 dark:border-slate-800">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Montant</span>
+                            <span className="text-slate-900 dark:text-white font-extrabold flex items-center gap-1 mt-0.5">
+                              <Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                               {formatEth(off.montant)}
                             </span>
                           </div>
-                          <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                            <span className="text-[10px] text-slate-500 uppercase block">Délai</span>
-                            <span className="text-white font-bold flex items-center gap-1 mt-0.5">
-                              <Clock className="w-3.5 h-3.5 text-blue-400" />
+                          <div className="p-3 rounded-2xl bg-white dark:bg-[#121B24] border border-slate-200/80 dark:border-slate-800">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Délai</span>
+                            <span className="text-slate-900 dark:text-white font-extrabold flex items-center gap-1 mt-0.5">
+                              <Clock className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                               {off.delai} jours
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/70 dark:border-slate-800 text-xs">
                           {off.cidDocument ? (
                             <a
                               href={IpfsService.getGatewayUrl(off.cidDocument)}
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                              className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 hover:text-teal-900 dark:hover:text-teal-200 font-bold"
                             >
                               <span>Dossier PDF IPFS</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           ) : (
-                            <span className="text-slate-500">—</span>
+                            <span className="text-slate-400">—</span>
                           )}
                           <span
-                            className={`font-semibold ${
-                              isSelected ? 'text-purple-300' : 'text-slate-500'
+                            className={`font-bold ${
+                              isSelected ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
                             {isSelected ? 'Sélectionnée ✓' : 'Cliquer pour choisir'}
@@ -840,10 +830,10 @@ export const JuryVotingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   size="md"
                   disabled={!selectedOfferId || !isAuthorizedInSnapshot}
                   onClick={() => handleExportVoteJson()}
@@ -854,12 +844,11 @@ export const JuryVotingPage: React.FC = () => {
 
                 <Button
                   type="button"
-                  variant="primary"
+                  variant="purple"
                   size="lg"
                   disabled={!selectedOfferId || !isAuthorizedInSnapshot}
                   onClick={handleCommitVote}
                   leftIcon={<Vote className="w-4 h-4" />}
-                  className="bg-purple-600 hover:bg-purple-500 shadow-purple-600/20"
                 >
                   Engager mon vote
                 </Button>
@@ -869,18 +858,16 @@ export const JuryVotingPage: React.FC = () => {
         </Card>
       )}
 
-      {/* =====================================================================
-          2. ÉTAT QUORUM NON ATTEINT EN SESSION 1 (ATTENTE SESSION 2)
-         ===================================================================== */}
+      {/* 2. ÉTAT QUORUM NON ATTEINT EN SESSION 1 */}
       {currentTender && isWaitingSecondSession && (
-        <Card className="border-amber-500/40 bg-amber-950/20 p-6 space-y-3">
+        <Card className="border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/12 p-6 space-y-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Quorum non atteint lors de la première session — Deuxième convocation prévue
               </h3>
-              <p className="text-xs text-amber-200/80 leading-relaxed">
+              <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 La première session s'est achevée avec {currentTender.nombreVotesEngages} vote(s) engagé(s). Une deuxième session (quorum ramené à <strong>1 vote</strong>) démarre automatiquement ou sur programmation de l'administrateur.{' '}
                 {hasCommittedVote
                   ? 'Votre vote engagé lors de la Session 1 est intégralement conservé !'
@@ -891,64 +878,62 @@ export const JuryVotingPage: React.FC = () => {
         </Card>
       )}
 
-      {/* =====================================================================
-          3. PHASE REVELATION DES VOTES (REVEAL)
-         ===================================================================== */}
+      {/* 3. PHASE REVELATION DES VOTES (REVEAL) */}
       {currentTender && isPhaseReveal && (
-        <Card className="border-indigo-500/40 space-y-6">
+        <Card className="border-amber-200 dark:border-amber-500/30 space-y-6">
           <CardHeader
             title="Dépouillement & Révélation des Votes (Reveal)"
             subtitle="Le quorum a été atteint. Révélez maintenant votre choix afin qu'il soit comptabilisé dans le résultat final."
           />
 
           {hasRevealedVote ? (
-            <div className="p-6 rounded-2xl bg-slate-950/70 border border-emerald-500/30 text-center space-y-3">
-              <CheckCircle2 className="w-11 h-11 text-emerald-400 mx-auto" />
-              <h4 className="text-base font-bold text-white">Vote révélé avec succès.</h4>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <div className="p-8 rounded-3xl bg-emerald-50/70 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 text-center space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">Vote révélé avec succès.</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 Votre voix est comptabilisée sur la blockchain. Le résultat définitif sera calculé automatiquement à l'expiration de la phase de révélation.
               </p>
             </div>
           ) : !hasCommittedVote ? (
-            <div className="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 text-center space-y-2">
-              <Lock className="w-9 h-9 text-slate-500 mx-auto" />
-              <h4 className="text-base font-bold text-white">Vote non encore engagé — Phase de vote terminée.</h4>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <div className="p-8 rounded-3xl bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 text-center space-y-2">
+              <Lock className="w-10 h-10 text-slate-400 mx-auto" />
+              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">Vote non encore engagé — Phase de vote terminée.</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 Vous n'avez pas engagé de vote pendant la phase Commit sur cet appel d'offres : seuls les engagements enregistrés peuvent être révélés.
               </p>
             </div>
           ) : !isRevealWindowOpen ? (
-            <div className="p-6 rounded-2xl bg-amber-950/30 border border-amber-500/30 text-center space-y-2">
-              <Clock className="w-9 h-9 text-amber-400 mx-auto" />
-              <h4 className="text-base font-bold text-white">Phase de vote terminée.</h4>
-              <p className="text-xs text-amber-200/80">
+            <div className="p-8 rounded-3xl bg-amber-50 dark:bg-amber-500/12 border border-amber-200 dark:border-amber-500/30 text-center space-y-2">
+              <Clock className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
+              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">Phase de vote terminée.</h4>
+              <p className="text-xs text-amber-800 dark:text-amber-300">
                 La période de révélation est close. Clôture automatique du marché en cours...
               </p>
             </div>
           ) : (
             <div className="space-y-5">
               {savedVote || (revealOfferId && revealSalt) ? (
-                <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200 flex items-center justify-between gap-3">
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>
                       Données secrètes retrouvées automatiquement pour l'<strong>Offre #{revealOfferId}</strong>. Vous pouvez révéler en un clic.
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-900 dark:text-rose-200 flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Données de révélation introuvables.</p>
-                    <p className="text-rose-300/80 mt-0.5">
+                    <p className="font-bold">Données de révélation introuvables.</p>
+                    <p className="text-rose-800 dark:text-rose-300 mt-0.5">
                       Aucune sauvegarde locale trouvée sur ce navigateur pour ce compte. Importez votre fichier JSON exporté ci-dessous.
                     </p>
                   </div>
                 </div>
               )}
 
-              <div className="border border-dashed border-slate-800 hover:border-slate-700 rounded-xl p-4 text-center bg-slate-950/50">
+              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-violet-400 rounded-3xl p-5 text-center bg-slate-50 dark:bg-[#0E161F]">
                 <input
                   type="file"
                   id="vote-backup-file"
@@ -957,11 +942,11 @@ export const JuryVotingPage: React.FC = () => {
                   className="hidden"
                 />
                 <label htmlFor="vote-backup-file" className="cursor-pointer block">
-                  <Upload className="w-5 h-5 text-purple-400 mx-auto mb-1" />
-                  <p className="text-xs font-semibold text-white">
+                  <Upload className="w-5 h-5 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
                     Importer une sauvegarde JSON de vote
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                     Utile si vous avez changé d'ordinateur ou vidé les données du navigateur
                   </p>
                 </label>
@@ -969,27 +954,27 @@ export const JuryVotingPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                     Offre soutenue (ID) *
                   </label>
                   <input
                     type="number"
                     value={revealOfferId || ''}
                     onChange={(e) => setRevealOfferId(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-mono font-bold"
                     placeholder="Ex: 1"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                     Salt secret (bytes32) *
                   </label>
                   <input
                     type="text"
                     value={revealSalt}
                     onChange={(e) => setRevealSalt(e.target.value.trim())}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 font-mono font-semibold"
                     placeholder="0x..."
                   />
                 </div>
@@ -997,12 +982,11 @@ export const JuryVotingPage: React.FC = () => {
 
               <div className="flex justify-end pt-2">
                 <Button
-                  variant="primary"
+                  variant="amber"
                   size="lg"
                   disabled={!isAuthorizedInSnapshot || !revealOfferId || !revealSalt}
                   onClick={handleRevealVote}
                   leftIcon={<KeyRound className="w-4 h-4" />}
-                  className="bg-amber-600 hover:bg-amber-500 shadow-amber-600/20"
                 >
                   Révéler mon vote
                 </Button>
@@ -1012,26 +996,24 @@ export const JuryVotingPage: React.FC = () => {
         </Card>
       )}
 
-      {/* =====================================================================
-          4. ÉTATS FINAUX OU PHASES PRÉALABLES
-         ===================================================================== */}
+      {/* 4. ÉTATS FINAUX OU PHASES PRÉALABLES */}
       {currentTender && isFailedFinalQuorum && (
-        <Card className="border-rose-500/40 bg-rose-950/20 text-center py-10 px-6 space-y-3">
-          <XCircle className="w-11 h-11 text-rose-400 mx-auto" />
-          <h4 className="text-lg font-bold text-white">
+        <Card className="border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/12 text-center py-10 px-6 space-y-3">
+          <XCircle className="w-11 h-11 text-rose-600 dark:text-rose-400 mx-auto" />
+          <h4 className="text-lg font-extrabold text-slate-900 dark:text-white">
             Appel d'offres non clôturé faute de quorum
           </h4>
-          <p className="text-xs text-rose-200/80 max-w-lg mx-auto leading-relaxed">
+          <p className="text-xs text-rose-800 dark:text-rose-300 max-w-lg mx-auto leading-relaxed">
             Le quorum requis n'a pas été atteint à l'issue de la deuxième convocation. Conformément aux règles du smart contract, aucun résultat n'a été calculé et aucun gagnant n'a été désigné.
           </p>
         </Card>
       )}
 
       {currentTender && isClosed && (
-        <Card className="text-center py-10 px-6 space-y-3 border-emerald-500/30">
-          <CheckCircle2 className="w-11 h-11 text-emerald-400 mx-auto" />
-          <h4 className="text-lg font-bold text-white">Phase de vote terminée — Marché clôturé</h4>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+        <Card className="text-center py-10 px-6 space-y-3 border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/10">
+          <CheckCircle2 className="w-11 h-11 text-emerald-600 dark:text-emerald-400 mx-auto" />
+          <h4 className="text-lg font-extrabold text-slate-900 dark:text-white">Phase de vote terminée — Marché clôturé</h4>
+          <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
             Le dépouillement est achevé ({currentTender.nombreVotesReveles} vote(s) révélé(s)).
           </p>
           <div className="pt-2">
@@ -1050,18 +1032,18 @@ export const JuryVotingPage: React.FC = () => {
         (currentTender.etat === TenderPhase.Soumission ||
           currentTender.etat === TenderPhase.RevelationOffres) && (
           <Card className="text-center py-10 px-6 space-y-3">
-            <Clock className="w-10 h-10 text-slate-500 mx-auto" />
-            <h4 className="text-base font-bold text-white">
+            <Clock className="w-10 h-10 text-teal-600 dark:text-teal-400 mx-auto" />
+            <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
               En attente de l'ouverture automatique du scrutin du jury
             </h4>
-            <p className="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
               Ce marché est actuellement en phase de{' '}
-              <strong>
+              <strong className="text-slate-900 dark:text-white">
                 {currentTender.etat === TenderPhase.Soumission
                   ? 'soumission des offres'
                   : 'révélation des offres'}
               </strong>
-              . Dès que la période de révélation des offres se termine, l'application passera automatiquement à la phase <strong>Engagement des votes (Commit)</strong> et affichera ici les offres éligibles ainsi que le bouton « Engager mon vote ».
+              . Dès que la période de révélation des offres se termine, l'application passera automatiquement à la phase <strong className="text-slate-900 dark:text-white">Engagement des votes (Commit)</strong> et affichera ici les offres éligibles ainsi que le bouton « Engager mon vote ».
             </p>
           </Card>
         )}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './contexts/ToastContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { WalletProvider } from './contexts/WalletContext';
 import { RoleProvider } from './contexts/RoleContext';
 import { AppLayout } from './components/layout/AppLayout';
@@ -33,10 +34,11 @@ import { ResultsPage } from './pages/results/ResultsPage';
 
 export const App: React.FC = () => {
   return (
-    <ToastProvider>
-      <WalletProvider>
-        <RoleProvider>
-          <BrowserRouter>
+    <ThemeProvider>
+      <ToastProvider>
+        <WalletProvider>
+          <RoleProvider>
+            <BrowserRouter>
             <Routes>
               <Route path="/" element={<AppLayout />}>
                 {/* Public */}
@@ -129,10 +131,11 @@ export const App: React.FC = () => {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
-          </BrowserRouter>
-        </RoleProvider>
-      </WalletProvider>
-    </ToastProvider>
+            </BrowserRouter>
+          </RoleProvider>
+        </WalletProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 };
 

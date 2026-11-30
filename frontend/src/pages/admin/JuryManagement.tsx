@@ -160,11 +160,11 @@ export const JuryManagement: React.FC = () => {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Commission d'Appel d'Offres (Jury)
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Source unique de vérité : <code className="font-mono text-slate-300">Registry.sol</code> (membres prédéfinis au déploiement et gestion exceptionnelle par l'administrateur).
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Source unique de vérité : <code className="font-mono text-violet-800 dark:text-violet-300 font-semibold">Registry.sol</code> (membres prédéfinis au déploiement et gestion exceptionnelle par l'administrateur).
           </p>
         </div>
         <Button
@@ -179,16 +179,16 @@ export const JuryManagement: React.FC = () => {
       </div>
 
       {/* Info Registry + Snapshot Contrat */}
-      <div className="p-4 rounded-2xl bg-purple-950/30 border border-purple-500/30 flex items-start gap-3 text-xs text-slate-300">
-        <Info className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-3xl bg-violet-50 dark:bg-violet-500/12 border border-violet-200 dark:border-violet-500/30 flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300">
+        <Info className="w-4 h-4 text-violet-700 dark:text-violet-300 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold text-purple-300">
+          <span className="font-bold text-violet-900 dark:text-violet-200">
             Fonctionnement de Registry.sol & Snapshot TenderManager :{' '}
           </span>
           Les membres du jury sont enregistrés au déploiement dans{' '}
-          <code className="font-mono text-purple-200">Registry.sol</code> (actuellement{' '}
+          <code className="font-mono text-violet-800 dark:text-violet-300 font-semibold">Registry.sol</code> (actuellement{' '}
           <strong>{activeCount}</strong> membre(s) actif(s)). Lors de chaque création d'appel d'offres,{' '}
-          <code className="font-mono text-purple-200">TenderManager</code> fige un snapshot immuable des membres actifs : une révocation ou un ajout ultérieur n'altère jamais rétroactivement les scrutins déjà créés.
+          <code className="font-mono text-violet-800 dark:text-violet-300 font-semibold">TenderManager</code> fige un snapshot immuable des membres actifs : une révocation ou un ajout ultérieur n'altère jamais rétroactivement les scrutins déjà créés.
         </div>
       </div>
 
@@ -201,7 +201,7 @@ export const JuryManagement: React.FC = () => {
 
           <form onSubmit={handleRegisterJury} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Adresse Ethereum du juré *
               </label>
               <input
@@ -209,13 +209,13 @@ export const JuryManagement: React.FC = () => {
                 placeholder="0x..."
                 value={newAddress}
                 onChange={(e) => setNewAddress(e.target.value.trim())}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 font-mono focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-mono"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Identité / Fonction (Optionnel)
               </label>
               <input
@@ -223,14 +223,14 @@ export const JuryManagement: React.FC = () => {
                 placeholder="Ex: Dr. Martin - DSI Université"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
               />
             </div>
 
             <Button
               type="submit"
-              variant="primary"
-              className="w-full mt-2 bg-purple-600 hover:bg-purple-500 shadow-purple-600/20"
+              variant="purple"
+              className="w-full mt-2"
               leftIcon={<UserPlus className="w-4 h-4" />}
             >
               Ajouter dans Registry
@@ -244,52 +244,52 @@ export const JuryManagement: React.FC = () => {
             subtitle={`${activeCount} juré(s) actif(s) / ${juryMembers.length} référencé(s)`}
             action={
               <div className="relative w-64">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Rechercher juré ou adresse..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                  className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-full pl-9 pr-3.5 py-1.5 text-xs text-slate-900 dark:text-white"
                 />
               </div>
             }
           />
 
           {filteredJury.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
-              <Users2 className="w-10 h-10 mx-auto text-slate-600 mb-3" />
+            <div className="text-center py-12 text-slate-500 dark:text-slate-400">
+              <Users2 className="w-10 h-10 mx-auto text-slate-300 mb-3" />
               <p className="text-sm">Aucun membre du jury n'est actuellement enregistré dans Registry.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
               <table className="w-full text-left text-sm">
-                <thead className="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800">
+                <thead className="text-xs uppercase bg-slate-50 dark:bg-[#0E161F] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700/80">
                   <tr>
-                    <th className="py-3 px-4 font-semibold">Membre du Jury</th>
-                    <th className="py-3 px-4 font-semibold">Adresse Blockchain</th>
-                    <th className="py-3 px-4 font-semibold">Statut Registry</th>
-                    <th className="py-3 px-4 font-semibold text-right">Action</th>
+                    <th className="py-3.5 px-4 font-bold">Membre du Jury</th>
+                    <th className="py-3.5 px-4 font-bold">Adresse Blockchain</th>
+                    <th className="py-3.5 px-4 font-bold">Statut Registry</th>
+                    <th className="py-3.5 px-4 font-bold text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 bg-white dark:bg-[#121B24]">
                   {filteredJury.map((j) => (
-                    <tr key={j.address} className="hover:bg-slate-800/20 transition-colors">
-                      <td className="py-3.5 px-4 font-medium text-white flex items-center gap-2">
-                        <Award className="w-4 h-4 text-purple-400 shrink-0" />
+                    <tr key={j.address} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/45 transition-colors">
+                      <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <Award className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
                         <span>{j.name || 'Membre Évaluateur'}</span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-purple-400" title={j.address}>
+                      <td className="py-3.5 px-4 font-mono text-xs font-semibold text-violet-700 dark:text-violet-300" title={j.address}>
                         {formatAddress(j.address, 6)}
                       </td>
                       <td className="py-3.5 px-4">
                         {j.isAuthorized ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Actif
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-500/12 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                             <XCircle className="w-3.5 h-3.5" />
                             Révoqué
                           </span>

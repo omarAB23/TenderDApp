@@ -18,9 +18,7 @@ import {
   Send,
   Eye,
   KeyRound,
-  FileCheck2,
   Upload,
-  AlertTriangle,
   CheckCircle2,
   Lock,
   UploadCloud,
@@ -43,7 +41,6 @@ export const CompanySubmissionsPage: React.FC = () => {
   const [rows, setRows] = useState<CompanySubmissionRow[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Reveal Modal State
   const [selectedRow, setSelectedRow] = useState<CompanySubmissionRow | null>(null);
   const [isRevealModalOpen, setIsRevealModalOpen] = useState<boolean>(false);
   const [manualMontantEth, setManualMontantEth] = useState<string>('');
@@ -52,7 +49,6 @@ export const CompanySubmissionsPage: React.FC = () => {
   const [revealPdfFile, setRevealPdfFile] = useState<File | null>(null);
   const [isUploadingRevealPdf, setIsUploadingRevealPdf] = useState<boolean>(false);
 
-  // Transaction Status
   const [txState, setTxState] = useState<TxState>('idle');
   const [txHash, setTxHash] = useState<string>('');
   const [txError, setTxError] = useState<string>('');
@@ -66,7 +62,6 @@ export const CompanySubmissionsPage: React.FC = () => {
           const off = (MOCK_OFFERS[t.id] || []).find(
             (o) => o.entreprise.toLowerCase() === (account || '').toLowerCase()
           ) || (MOCK_OFFERS[t.id] || [])[0] || null;
-          // Pour tester la révélation sur le marché #2 en mode démo, simulons une offre non encore révélée si id === 2
           const adjustedOffer =
             t.id === 2 && off ? { ...off, estRevelee: false } : off;
           return { tender: t, offer: adjustedOffer };
@@ -160,7 +155,6 @@ export const CompanySubmissionsPage: React.FC = () => {
       return;
     }
 
-    // Vérifier immédiatement que le hash Keccak256 correspond à hashDocument enregistré au Commit !
     if (!isDemoMode && selectedRow?.offer) {
       const buf = await file.arrayBuffer();
       const computedHash = computeDocumentHash(buf);
@@ -226,7 +220,6 @@ export const CompanySubmissionsPage: React.FC = () => {
       const montantWei = ethers.parseEther(manualMontantEth);
       const delaiNum = Number(manualDelai);
 
-      // 1. Pré-vérification locale du Commitment AVANT d'uploader ou d'envoyer une transaction payante !
       const recomputedCommitment = computeOfferCommitment(
         CONTRACTS_CONFIG.tenderManager.address,
         chainId || SEPOLIA_CHAIN_ID,
@@ -246,7 +239,6 @@ export const CompanySubmissionsPage: React.FC = () => {
         return;
       }
 
-      // 2. Upload réel du PDF de l'offre sur Pinata IPFS via POST /api/ipfs/upload
       setIsUploadingRevealPdf(true);
       try {
         const uploadRes = await IpfsService.uploadPdf(revealPdfFile);
@@ -269,7 +261,6 @@ export const CompanySubmissionsPage: React.FC = () => {
       }
       setIsUploadingRevealPdf(false);
 
-      // 3. Révélation on-chain sur TenderManager.sol
       setIsRevealModalOpen(false);
       setTxError('');
       setTxHash('');
@@ -302,8 +293,8 @@ export const CompanySubmissionsPage: React.FC = () => {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Mes Soumissions d'Offres</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Mes Soumissions d'Offres</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             Suivez l'état réel on-chain de vos engagements scellés et procédez à leur révélation (Pinata + Smart Contract).
           </p>
         </div>
@@ -319,8 +310,8 @@ export const CompanySubmissionsPage: React.FC = () => {
         />
 
         {rows.length === 0 ? (
-          <div className="text-center py-12 text-slate-400">
-            <Send className="w-10 h-10 mx-auto text-slate-600 mb-3" />
+          <div className="text-center py-12 text-slate-500 dark:text-slate-400">
+            <Send className="w-10 h-10 mx-auto text-slate-300 mb-3" />
             <p className="text-sm">Vous n'avez soumis aucune offre scellée pour le moment.</p>
             <Button
               variant="primary"
@@ -332,18 +323,18 @@ export const CompanySubmissionsPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800">
+              <thead className="text-xs uppercase bg-slate-50 dark:bg-[#0E161F] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700/80">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Marché / Offre</th>
-                  <th className="py-3 px-4 font-semibold">Phase du Marché</th>
-                  <th className="py-3 px-4 font-semibold">Échéance</th>
-                  <th className="py-3 px-4 font-semibold">Statut Réel de mon Offre</th>
-                  <th className="py-3 px-4 font-semibold text-right">Action</th>
+                  <th className="py-3.5 px-4 font-bold">Marché / Offre</th>
+                  <th className="py-3.5 px-4 font-bold">Phase du Marché</th>
+                  <th className="py-3.5 px-4 font-bold">Échéance</th>
+                  <th className="py-3.5 px-4 font-bold">Statut Réel de mon Offre</th>
+                  <th className="py-3.5 px-4 font-bold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 bg-white dark:bg-[#121B24]">
                 {rows.map((row) => {
                   const { tender: t, offer } = row;
                   const isRevealed = Boolean(offer?.estRevelee);
@@ -351,16 +342,16 @@ export const CompanySubmissionsPage: React.FC = () => {
                     t.etat === 1 && !isRevealed && (isDemoMode || nowSec < t.dateFinRevelationOffres);
 
                   return (
-                    <tr key={t.id} className="hover:bg-slate-800/20 transition-colors">
-                      <td className="py-4 px-4 font-medium text-white">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-900/50">
+                    <tr key={t.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/45 transition-colors">
+                      <td className="py-4 px-4 font-medium text-slate-900 dark:text-white">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-xs font-bold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/12 px-2.5 py-0.5 rounded-full border border-teal-200 dark:border-teal-500/30">
                             AO #{t.id}
                           </span>
                           <div>
-                            <span className="block truncate max-w-xs">{t.title || `Appel d'offres n°${t.id}`}</span>
+                            <span className="block font-bold truncate max-w-xs">{t.title || `Appel d'offres n°${t.id}`}</span>
                             {offer && (
-                              <span className="block text-[11px] font-mono text-slate-500">
+                              <span className="block text-[11px] font-mono text-slate-500 dark:text-slate-400">
                                 Offre #{offer.id} {isRevealed ? `• ${formatEth(offer.montant)} (${offer.delai}j)` : ''}
                               </span>
                             )}
@@ -372,12 +363,12 @@ export const CompanySubmissionsPage: React.FC = () => {
                         <Badge phase={t.etat} />
                       </td>
 
-                      <td className="py-4 px-4 text-xs text-slate-400">
+                      <td className="py-4 px-4 text-xs text-slate-600 dark:text-slate-400">
                         {t.etat === 0 && formatDateTime(t.dateFinSoumission)}
                         {t.etat === 1 && (
                           <div>
-                            <span className="text-amber-400 font-semibold">{formatDateTime(t.dateFinRevelationOffres)}</span>
-                            <div className="text-[11px] text-amber-300">{formatRemainingTime(t.dateFinRevelationOffres)}</div>
+                            <span className="text-amber-800 dark:text-amber-300 font-bold">{formatDateTime(t.dateFinRevelationOffres)}</span>
+                            <div className="text-[11px] text-amber-700 dark:text-amber-300 font-mono">{formatRemainingTime(t.dateFinRevelationOffres)}</div>
                           </div>
                         )}
                         {t.etat >= 2 && 'Révélation clôturée'}
@@ -385,22 +376,22 @@ export const CompanySubmissionsPage: React.FC = () => {
 
                       <td className="py-4 px-4">
                         {isRevealed ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300 font-bold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Révélée & Vérifiée on-chain ✓
                           </span>
                         ) : t.etat === 0 ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-blue-400">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-teal-700 dark:text-teal-300 font-semibold">
                             <Lock className="w-3.5 h-3.5" />
                             Scellée (En attente phase révélation)
                           </span>
                         ) : canRevealNow ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold animate-pulse">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 font-bold animate-pulse">
                             <KeyRound className="w-3.5 h-3.5" />
                             À révéler maintenant !
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-rose-400">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-rose-700 dark:text-rose-300 font-semibold">
                             <XCircle className="w-3.5 h-3.5" />
                             Non révélée dans les délais
                           </span>
@@ -410,18 +401,17 @@ export const CompanySubmissionsPage: React.FC = () => {
                       <td className="py-4 px-4 text-right space-x-2">
                         {canRevealNow && (
                           <Button
-                            variant="primary"
+                            variant="amber"
                             size="sm"
                             onClick={() => handleOpenReveal(row)}
                             leftIcon={<Eye className="w-3.5 h-3.5" />}
-                            className="bg-amber-600 hover:bg-amber-500 shadow-amber-600/20"
                           >
                             Révéler mon offre
                           </Button>
                         )}
 
                         <Button
-                          variant="ghost"
+                          variant="secondary"
                           size="sm"
                           onClick={() => navigate(`/tenders/${t.id}`)}
                         >
@@ -446,15 +436,14 @@ export const CompanySubmissionsPage: React.FC = () => {
         maxWidth="lg"
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/12 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
             <strong>Double vérification automatique avant signature :</strong><br />
-            1. Publication de votre PDF technique sur Pinata (<code className="font-mono bg-slate-900 px-1 rounded">/api/ipfs/upload</code>) et contrôle du CID (<code className="font-mono">{selectedRow?.offer?.cidDocument.substring(0, 14)}...</code>).<br />
-            2. Vérification locale du hash <code className="font-mono bg-slate-900 px-1 rounded">keccak256</code> avant ouverture de MetaMask.
+            1. Publication de votre PDF technique sur Pinata (<code className="font-mono bg-white dark:bg-[#121B24] border border-amber-200 dark:border-amber-500/30 px-1 rounded">/api/ipfs/upload</code>) et contrôle du CID (<code className="font-mono">{selectedRow?.offer?.cidDocument.substring(0, 14)}...</code>).<br />
+            2. Vérification locale du hash <code className="font-mono bg-white dark:bg-[#121B24] border border-amber-200 dark:border-amber-500/30 px-1 rounded">keccak256</code> avant ouverture de MetaMask.
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Import JSON Backup */}
-            <div className="border border-dashed border-slate-800 hover:border-slate-700 rounded-xl p-3.5 text-center bg-slate-950/50">
+            <div className="border-2 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-teal-400 rounded-2xl p-4 text-center bg-slate-50 dark:bg-[#0E161F]">
               <input
                 type="file"
                 id="reveal-backup-input"
@@ -463,14 +452,13 @@ export const CompanySubmissionsPage: React.FC = () => {
                 className="hidden"
               />
               <label htmlFor="reveal-backup-input" className="cursor-pointer block">
-                <Upload className="w-5 h-5 text-blue-400 mx-auto mb-1" />
-                <p className="text-xs font-semibold text-white">1. Sauvegarde JSON</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Charger montant, délai & salt</p>
+                <Upload className="w-5 h-5 text-teal-600 dark:text-teal-400 mx-auto mb-1" />
+                <p className="text-xs font-bold text-slate-900 dark:text-white">1. Sauvegarde JSON</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Charger montant, délai & salt</p>
               </label>
             </div>
 
-            {/* Technical PDF for Pinata Upload */}
-            <div className="border border-dashed border-slate-800 hover:border-slate-700 rounded-xl p-3.5 text-center bg-slate-950/50">
+            <div className="border-2 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-emerald-400 rounded-2xl p-4 text-center bg-slate-50 dark:bg-[#0E161F]">
               <input
                 type="file"
                 id="reveal-pdf-input"
@@ -479,11 +467,11 @@ export const CompanySubmissionsPage: React.FC = () => {
                 className="hidden"
               />
               <label htmlFor="reveal-pdf-input" className="cursor-pointer block">
-                <UploadCloud className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
-                <p className="text-xs font-semibold text-white truncate">
+                <UploadCloud className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mx-auto mb-1" />
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                   {revealPdfFile ? revealPdfFile.name : '2. Dossier PDF original *'}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Publié sur Pinata à la révélation</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Publié sur Pinata à la révélation</p>
               </label>
             </div>
           </div>
@@ -491,7 +479,7 @@ export const CompanySubmissionsPage: React.FC = () => {
           <div className="space-y-3 pt-1">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Montant exact (ETH) *
                 </label>
                 <input
@@ -499,27 +487,27 @@ export const CompanySubmissionsPage: React.FC = () => {
                   step="any"
                   value={manualMontantEth}
                   onChange={(e) => setManualMontantEth(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                   Délai exact (jours) *
                 </label>
                 <input
                   type="number"
                   value={manualDelai}
                   onChange={(e) => setManualDelai(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono font-bold"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                 Sel Secret (Salt - bytes32 hex) *
               </label>
               <input
@@ -527,22 +515,21 @@ export const CompanySubmissionsPage: React.FC = () => {
                 placeholder="0x..."
                 value={manualSalt}
                 onChange={(e) => setManualSalt(e.target.value.trim())}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-xs text-amber-800 dark:text-amber-300 font-mono font-semibold"
                 required
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
             <Button variant="secondary" onClick={() => setIsRevealModalOpen(false)} disabled={isUploadingRevealPdf}>
               Annuler
             </Button>
             <Button
-              variant="primary"
+              variant="amber"
               onClick={handleExecuteReveal}
               isLoading={isUploadingRevealPdf}
               leftIcon={<KeyRound className="w-4 h-4" />}
-              className="bg-amber-600 hover:bg-amber-500 shadow-amber-600/20"
             >
               {isUploadingRevealPdf ? 'Upload Pinata IPFS...' : 'Publier PDF & Révéler on-chain'}
             </Button>

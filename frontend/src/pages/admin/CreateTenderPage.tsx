@@ -21,7 +21,6 @@ import {
   AlertTriangle,
   ExternalLink,
   CheckCircle2,
-  Calendar,
 } from 'lucide-react';
 
 const tenderSchema = z.object({
@@ -45,7 +44,7 @@ const UNIT_MULTIPLIER: Record<'minutes' | 'hours' | 'days', number> = {
 
 export const CreateTenderPage: React.FC = () => {
   const { isDemoMode } = useWallet();
-  const { success, error, warning } = useToast();
+  const { success, error } = useToast();
   const navigate = useNavigate();
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -127,7 +126,6 @@ export const CreateTenderPage: React.FC = () => {
     }
 
     try {
-      // 1. Pré-vérification du Jury actif dans Registry.sol avant tout upload IPFS !
       if (!isDemoMode) {
         const listCount = await RegistryService.getJuryMemberCount();
         if (listCount === 0) {
@@ -139,7 +137,6 @@ export const CreateTenderPage: React.FC = () => {
         }
       }
 
-      // 2. Upload réel du Cahier des Charges sur Pinata via Backend Express (/api/ipfs/upload)
       let finalCid = ipfsCid;
       if (!finalCid && pdfFile) {
         setIsUploadingIpfs(true);
@@ -168,7 +165,6 @@ export const CreateTenderPage: React.FC = () => {
         }
       }
 
-      // Enregistrer les métadonnées descriptives indexées par CID
       TenderMetadataStore.saveByCid(finalCid, {
         title: data.title,
         reference: data.reference,
@@ -188,7 +184,6 @@ export const CreateTenderPage: React.FC = () => {
         return;
       }
 
-      // 3. Publication sur TenderManager.sol
       setTxError('');
       setTxHash('');
       setTxState('waiting_signature');
@@ -202,7 +197,6 @@ export const CreateTenderPage: React.FC = () => {
         secVoteReveal
       );
 
-      // Indexer précisément le titre sur (contrat + ID du marché créé) pour éviter toute collision si un même PDF est réutilisé
       const nextIdAfter = await TenderService.getProchainAppelOffreId();
       const createdTenderId = Math.max(1, nextIdAfter - 1);
       TenderMetadataStore.saveByTenderId(
@@ -231,20 +225,20 @@ export const CreateTenderPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Créer un Appel d'Offres</h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Publiez le cahier des charges PDF sur IPFS (Pinata) et inscrivez les durées immuables des 4 phases sur <code className="font-mono text-slate-300">TenderManager.sol</code>.
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Créer un Appel d'Offres</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Publiez le cahier des charges PDF sur IPFS (Pinata) et inscrivez les durées immuables des 4 phases sur <code className="font-mono text-teal-800 dark:text-teal-300 font-semibold">TenderManager.sol</code>.
         </p>
       </div>
 
       {activeJuryCount === 0 && (
-        <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3 text-xs text-rose-200">
-            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-3xl bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3 text-xs text-rose-900 dark:text-rose-200">
+            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Attention : Aucun membre actif du jury n'est enregistré dans Registry.sol !</p>
-              <p className="text-rose-300/80 mt-0.5">
-                La fonction <code className="font-mono">creerAppelOffre</code> échouera avec <code className="font-mono">"Empty jury"</code> tant qu'aucun juré actif ne figurera dans <code className="font-mono">Registry</code>.
+              <p className="font-bold">Attention : Aucun membre actif du jury n'est enregistré dans Registry.sol !</p>
+              <p className="text-rose-800 dark:text-rose-300 mt-0.5">
+                La fonction <code className="font-mono font-semibold">creerAppelOffre</code> échouera avec <code className="font-mono">"Empty jury"</code> tant qu'aucun juré actif ne figurera dans <code className="font-mono">Registry</code>.
               </p>
             </div>
           </div>
@@ -264,43 +258,43 @@ export const CreateTenderPage: React.FC = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                   Titre du marché *
                 </label>
                 <input
                   type="text"
                   placeholder="Ex: Rénovation de l'infrastructure réseau campus"
                   {...register('title')}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
                 />
-                {errors.title && <p className="text-xs text-rose-400 mt-1">{errors.title.message}</p>}
+                {errors.title && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.title.message}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                   Référence interne *
                 </label>
                 <input
                   type="text"
                   placeholder="AO-2026-001"
                   {...register('reference')}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-mono"
                 />
-                {errors.reference && <p className="text-xs text-rose-400 mt-1">{errors.reference.message}</p>}
+                {errors.reference && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.reference.message}</p>}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                 Description synthétique & objectifs *
               </label>
               <textarea
                 rows={3}
                 placeholder="Décrivez les objectifs, le périmètre d'intervention et les exigences principales..."
                 {...register('description')}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-blue-500"
+                className="w-full bg-slate-50 dark:bg-[#0E161F] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white"
               />
-              {errors.description && <p className="text-xs text-rose-400 mt-1">{errors.description.message}</p>}
+              {errors.description && <p className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{errors.description.message}</p>}
             </div>
           </div>
         </Card>
@@ -312,7 +306,7 @@ export const CreateTenderPage: React.FC = () => {
             action={
               <select
                 {...register('durationUnit')}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-blue-400 focus:outline-none focus:border-blue-500"
+                className="bg-teal-50 dark:bg-teal-500/12 border border-teal-200 dark:border-teal-500/30 rounded-full px-4 py-1.5 text-xs font-bold text-teal-800 dark:text-teal-300"
               >
                 <option value="minutes">Unité : Minutes (Test rapide)</option>
                 <option value="hours">Unité : Heures</option>
@@ -322,8 +316,8 @@ export const CreateTenderPage: React.FC = () => {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-blue-900/30">
-              <span className="text-[11px] font-semibold text-blue-400 uppercase tracking-wider block mb-1">
+            <div className="bg-teal-50/50 dark:bg-teal-500/10 p-4 rounded-2xl border border-teal-200/80 dark:border-teal-500/30">
+              <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300 uppercase tracking-wider block mb-1">
                 1. Soumission (Commit)
               </span>
               <div className="flex items-center gap-2 mt-2">
@@ -332,15 +326,15 @@ export const CreateTenderPage: React.FC = () => {
                   step="any"
                   min="0.5"
                   {...register('submissionDuration')}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm font-mono text-white text-right focus:outline-none focus:border-blue-500"
+                  className="w-full bg-white dark:bg-[#121B24] border border-teal-200 dark:border-teal-500/30 rounded-xl px-3 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-white text-right"
                 />
-                <span className="text-xs text-slate-400 font-medium">{unitLabel}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">{unitLabel}</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-2">Fin : {formatDateTime(finSub)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Fin : {formatDateTime(finSub)}</p>
             </div>
 
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-amber-900/30">
-              <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block mb-1">
+            <div className="bg-amber-50/50 dark:bg-amber-500/10 p-4 rounded-2xl border border-amber-200/80 dark:border-amber-500/30">
+              <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider block mb-1">
                 2. Révélation Offres
               </span>
               <div className="flex items-center gap-2 mt-2">
@@ -349,15 +343,15 @@ export const CreateTenderPage: React.FC = () => {
                   step="any"
                   min="0.5"
                   {...register('revealDuration')}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm font-mono text-white text-right focus:outline-none focus:border-amber-500"
+                  className="w-full bg-white dark:bg-[#121B24] border border-amber-200 dark:border-amber-500/30 rounded-xl px-3 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-white text-right"
                 />
-                <span className="text-xs text-slate-400 font-medium">{unitLabel}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">{unitLabel}</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-2">Fin : {formatDateTime(finRev)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Fin : {formatDateTime(finRev)}</p>
             </div>
 
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-purple-900/30">
-              <span className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider block mb-1">
+            <div className="bg-violet-50/50 dark:bg-violet-500/10 p-4 rounded-2xl border border-violet-200/80 dark:border-violet-500/30">
+              <span className="text-[11px] font-bold text-violet-800 dark:text-violet-300 uppercase tracking-wider block mb-1">
                 3. Vote Jury (Commit)
               </span>
               <div className="flex items-center gap-2 mt-2">
@@ -366,15 +360,15 @@ export const CreateTenderPage: React.FC = () => {
                   step="any"
                   min="0.5"
                   {...register('voteCommitDuration')}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm font-mono text-white text-right focus:outline-none focus:border-purple-500"
+                  className="w-full bg-white dark:bg-[#121B24] border border-violet-200 dark:border-violet-500/30 rounded-xl px-3 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-white text-right"
                 />
-                <span className="text-xs text-slate-400 font-medium">{unitLabel}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">{unitLabel}</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-2">Fin : {formatDateTime(finVc)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Fin : {formatDateTime(finVc)}</p>
             </div>
 
-            <div className="bg-slate-950/60 p-4 rounded-xl border border-emerald-900/30">
-              <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block mb-1">
+            <div className="bg-emerald-50/50 dark:bg-emerald-500/10 p-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/30">
+              <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider block mb-1">
                 4. Révélation Votes
               </span>
               <div className="flex items-center gap-2 mt-2">
@@ -383,11 +377,11 @@ export const CreateTenderPage: React.FC = () => {
                   step="any"
                   min="0.5"
                   {...register('voteRevealDuration')}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm font-mono text-white text-right focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-white dark:bg-[#121B24] border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-white text-right"
                 />
-                <span className="text-xs text-slate-400 font-medium">{unitLabel}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">{unitLabel}</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-2">Clôture : {formatDateTime(finVr)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Clôture : {formatDateTime(finVr)}</p>
             </div>
           </div>
         </Card>
@@ -399,7 +393,7 @@ export const CreateTenderPage: React.FC = () => {
           />
 
           <div className="space-y-4">
-            <div className="border-2 border-dashed border-slate-800 hover:border-slate-700 rounded-2xl p-6 text-center transition-colors bg-slate-950/40">
+            <div className="group border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 hover:bg-teal-50/40 dark:hover:bg-teal-500/10 rounded-3xl p-8 text-center transition-all bg-slate-50/70 dark:bg-[#0E161F]/80">
               <input
                 type="file"
                 id="pdf-upload"
@@ -408,28 +402,30 @@ export const CreateTenderPage: React.FC = () => {
                 className="hidden"
               />
               <label htmlFor="pdf-upload" className="cursor-pointer block">
-                <UploadCloud className="w-10 h-10 text-blue-400 mx-auto mb-3" />
-                <p className="text-sm font-medium text-white">
+                <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-500/20 border border-teal-200 dark:border-teal-500/30 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
+                  <UploadCloud className="w-6 h-6 text-teal-700 dark:text-teal-300" />
+                </div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
                   {pdfFile ? pdfFile.name : 'Sélectionner le cahier des charges PDF'}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Format PDF uniquement • Taille maximale 10 Mo
                 </p>
               </label>
             </div>
 
-            {fileError && <p className="text-xs text-rose-400">{fileError}</p>}
+            {fileError && <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{fileError}</p>}
 
             {pdfFile && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-emerald-50/60 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl">
                 <div className="flex items-center gap-2.5">
-                  <FileCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-medium text-slate-200 truncate max-w-sm">{pdfFile.name}</span>
-                  <span className="text-[11px] text-slate-500">({(pdfFile.size / 1024 / 1024).toFixed(2)} Mo)</span>
+                  <FileCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-sm">{pdfFile.name}</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">({(pdfFile.size / 1024 / 1024).toFixed(2)} Mo)</span>
                 </div>
                 {ipfsCid && (
                   <div className="flex items-center gap-3 text-xs font-mono">
-                    <span className="text-emerald-400 flex items-center gap-1">
+                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       CID: {ipfsCid.substring(0, 12)}...
                     </span>
@@ -438,7 +434,7 @@ export const CreateTenderPage: React.FC = () => {
                         href={ipfsGatewayUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-400 hover:text-blue-300 inline-flex items-center gap-1"
+                        className="text-teal-700 dark:text-teal-300 hover:text-teal-900 dark:hover:text-teal-200 font-bold inline-flex items-center gap-1"
                       >
                         <span>Voir PDF</span>
                         <ExternalLink className="w-3 h-3" />
@@ -451,7 +447,7 @@ export const CreateTenderPage: React.FC = () => {
           </div>
         </Card>
 
-        <div className="flex items-center justify-end gap-4 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-2">
           <Button variant="secondary" type="button" onClick={() => navigate('/admin')}>
             Annuler
           </Button>

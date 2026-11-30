@@ -22,16 +22,15 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
     return <Navigate to="/connect" replace />;
   }
 
-  // Si le réseau est incorrect, afficher immédiatement le message demandant de basculer vers Sepolia
   if (!isDemoMode && !isSepolia) {
     return (
       <div className="max-w-xl mx-auto py-12">
-        <Card className="p-6 border-rose-500/40 bg-rose-950/30 space-y-4">
-          <div className="flex items-start gap-3 text-rose-200">
-            <AlertTriangle className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
+        <Card className="p-6 border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-950/35 space-y-4">
+          <div className="flex items-start gap-3 text-rose-900 dark:text-rose-200">
+            <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base font-bold text-white">Mauvais réseau blockchain détecté</h3>
-              <p className="text-xs text-rose-200/80 mt-1 leading-relaxed">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Mauvais réseau blockchain détecté</h3>
+              <p className="text-xs text-rose-800 dark:text-rose-200/85 mt-1 leading-relaxed">
                 Veuillez basculer votre portefeuille MetaMask sur{' '}
                 <strong>{CONTRACTS_CONFIG.sepoliaParams.chainName}</strong> (Chain ID{' '}
                 {SEPOLIA_CHAIN_ID}) afin de vérifier votre rôle et d'interagir avec les contrats.
@@ -50,25 +49,24 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
 
   if (isChecking) {
     return (
-      <div className="py-20 text-center text-slate-400">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-500 mb-3" />
-        <p className="text-sm">Vérification de votre rôle auprès de Registry et TenderManager...</p>
+      <div className="py-20 text-center text-slate-500 dark:text-slate-400">
+        <Loader2 className="w-8 h-8 animate-spin mx-auto text-teal-600 dark:text-teal-400 mb-3" />
+        <p className="text-sm font-medium">Vérification de votre rôle auprès de Registry et TenderManager...</p>
       </div>
     );
   }
 
-  // En cas d'erreur RPC ou de contrat non déployé : ne jamais autoriser par défaut
   if (!isDemoMode && roleError) {
     return (
       <div className="max-w-xl mx-auto py-12">
-        <Card className="p-6 border-amber-500/40 bg-amber-950/30 space-y-4">
-          <div className="flex items-start gap-3 text-amber-200">
-            <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+        <Card className="p-6 border-amber-200 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/35 space-y-4">
+          <div className="flex items-start gap-3 text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Erreur de vérification sur la blockchain
               </h3>
-              <p className="text-xs text-amber-200/80 mt-1 leading-relaxed">{roleError}</p>
+              <p className="text-xs text-amber-800 dark:text-amber-200/85 mt-1 leading-relaxed">{roleError}</p>
             </div>
           </div>
           <div className="flex justify-end">
@@ -86,7 +84,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
     );
   }
 
-  // Séparation stricte des espaces : /admin/* -> Admin, /jury/* -> Jury, /company/* -> Entreprise
   const hasPermission = isDemoMode
     ? allowedRoles.includes(detectedRole)
     : (allowedRoles.includes('admin') && detectedRole === 'admin' && isAdmin && !isJury) ||
